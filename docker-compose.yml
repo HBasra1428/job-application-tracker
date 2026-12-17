@@ -1,0 +1,28 @@
+# docker compose up --build  ->  http://localhost:8000
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: jobtracker
+      POSTGRES_PASSWORD: jobtracker
+      POSTGRES_DB: jobtracker
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobtracker"]
+      interval: 2s
+      retries: 15
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://jobtracker:jobtracker@db:5432/jobtracker
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-in-production}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

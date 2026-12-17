@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.db
+
+# Secrets
+.env
+
+# Node / build output is ignored in frontend/.gitignore
