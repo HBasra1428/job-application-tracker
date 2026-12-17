@@ -1,6 +1,6 @@
 # Job application tracker
 
-![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/HBasra1428/job-application-tracker/actions/workflows/ci.yml/badge.svg)
 
 Tracks job applications from "saved" to "offer", keeps a full history of every status change, and turns confirmation, interview and rejection emails into updates, without changing anything silently when the parser isn't sure.
 
