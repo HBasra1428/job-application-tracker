@@ -4,7 +4,7 @@
 
 Tracks job applications from "saved" to "offer", keeps a full history of every status change, and turns confirmation, interview and rejection emails into updates, without changing anything silently when the parser isn't sure.
 
-**Live demo:** _add the deployed URL here_ · click **Try the demo** for a read-only account with sample data.
+**Live demo:** https://job-application-tracker-c5fe.onrender.com · click **Try the demo** for a read-only account with sample data. It runs on a free plan, so the first visit after 15 idle minutes takes about a minute to wake up.
 
 ## Features
 
