@@ -1,0 +1,17 @@
+# Render Blueprint: one free Docker web service. The database is Neon (outside Render).
+# Create it in Render with New > Blueprint and pick this repo; it asks for DATABASE_URL once.
+services:
+  - type: web
+    name: job-application-tracker
+    runtime: docker
+    plan: free # sleeps after 15 min idle; the first visit after that takes about a minute
+    region: oregon # keep the Neon project in AWS us-west-2 (Oregon) too
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass # deploy main only after GitHub CI passes
+    envVars:
+      - key: DATABASE_URL
+        sync: false # paste Neon's direct (non-pooler) connection string when prompted
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"

@@ -101,7 +101,12 @@ cd frontend; npm run lint; npm run build; npm run test:e2e
 
 ## Deploy
 
-The Dockerfile builds one image that migrates, reseeds the demo account and serves on `$PORT`. On Render: new Web Service from the repo (Docker), set `DATABASE_URL` (Neon), `JWT_SECRET` and `COOKIE_SECURE=true` in the environment settings, never in the repo, and enable auto-deploy from `main`.
+Free hosting: Render's free plan for the app, Neon's free plan for Postgres. The Dockerfile builds one image that migrates the database, reseeds the demo account and serves on `$PORT`. Secrets live only in Render's settings, never in the repo.
+
+1. **Neon:** create a project in AWS US West 2 (Oregon), the same region as the Render service. Copy the **direct** connection string, not the pooled one, from Connect.
+2. **Render:** New → Blueprint, pick this repo (give Render's GitHub app access to it first) and paste the Neon string when it asks for `DATABASE_URL`. [render.yaml](render.yaml) sets the rest: free plan, `/api/health` check, a generated `JWT_SECRET`, `COOKIE_SECURE=true`, and deploys only after CI passes on `main`.
+
+The free plan sleeps after 15 minutes with no traffic, so the first visit after that takes about a minute.
 
 ## Not built yet
 
