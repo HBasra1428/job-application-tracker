@@ -1,8 +1,33 @@
+import { ChatCircleTextIcon, ClockIcon, WarningIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { STATUS_LABEL, type Status } from './api'
 
-export function StatusBadge({ status }: { status: Status }) {
-  return <span className={`badge badge-${status}`}>{STATUS_LABEL[status]}</span>
+/** Coloured dot plus the label: colour is never the only cue. */
+export function StatusLabel({ status }: { status: Status }) {
+  return (
+    <span className="status">
+      <span className={`dot dot-${status}`} aria-hidden="true" />
+      {STATUS_LABEL[status]}
+    </span>
+  )
+}
+
+export function EventTag({ kind }: { kind: 'interview' | 'deadline' }) {
+  return (
+    <span className="tag">
+      {kind === 'interview' ? <ChatCircleTextIcon /> : <ClockIcon />}
+      {kind === 'interview' ? 'Interview' : 'Deadline'}
+    </span>
+  )
+}
+
+export function NoReplyFlag({ label = 'No reply 21d+' }: { label?: string }) {
+  return (
+    <span className="flag" title="No reply in 21+ days">
+      <WarningIcon /> {label}
+      {label !== 'No reply 21d+' && <span className="sr-only">, no reply in 21+ days</span>}
+    </span>
+  )
 }
 
 export function ErrorText({ error }: { error: unknown }) {
@@ -14,12 +39,29 @@ export function ErrorText({ error }: { error: unknown }) {
   )
 }
 
-export function Card({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
+export function Card({
+  title,
+  icon,
+  children,
+  actions,
+  className = '',
+}: {
+  title?: string
+  icon?: ReactNode
+  children: ReactNode
+  actions?: ReactNode
+  className?: string
+}) {
   return (
-    <section className="card">
+    <section className={`card ${className}`}>
       {(title || actions) && (
         <header className="card-header">
-          {title && <h2>{title}</h2>}
+          {title && (
+            <h2>
+              {icon}
+              {title}
+            </h2>
+          )}
           {actions}
         </header>
       )}

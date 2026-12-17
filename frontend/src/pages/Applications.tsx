@@ -1,8 +1,10 @@
+import { MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   api,
+  daysSince,
   fmtDate,
   STATUS_LABEL,
   STATUSES,
@@ -12,7 +14,7 @@ import {
   type ApplicationDetail,
   formValues,
 } from '../api'
-import { Card, ErrorText, StatusBadge } from '../ui'
+import { Card, ErrorText, NoReplyFlag, StatusLabel } from '../ui'
 
 const FILTERS = ['q', 'status', 'applied_from', 'applied_to'] as const
 
@@ -37,21 +39,37 @@ export default function ApplicationsPage() {
   return (
     <div className="stack">
       <div className="page-header">
-        <h1>Applications</h1>
-        {!readOnly && <button onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : 'Add application'}</button>}
+        <div className="title-row">
+          <h1>Applications</h1>
+          {data && <span className="muted num">{data.length} shown</span>}
+        </div>
+        {!readOnly && (
+          <button onClick={() => setAdding(!adding)}>
+            {adding ? (
+              'Cancel'
+            ) : (
+              <>
+                <PlusIcon weight="bold" /> Add application
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       {adding && <AddApplication />}
 
-      <div className="filters" role="search">
+      <div className="toolbar" role="search">
         <label>
           Search
-          <input
-            type="search"
-            placeholder="Company or role"
-            defaultValue={params.get('q') ?? ''}
-            onChange={(e) => setFilter('q', e.target.value)}
-          />
+          <span className="input-icon">
+            <MagnifyingGlassIcon />
+            <input
+              type="search"
+              placeholder="Company or role"
+              defaultValue={params.get('q') ?? ''}
+              onChange={(e) => setFilter('q', e.target.value)}
+            />
+          </span>
         </label>
         <label>
           Status
@@ -66,16 +84,26 @@ export default function ApplicationsPage() {
         </label>
         <label>
           Applied from
-          <input type="date" value={params.get('applied_from') ?? ''} onChange={(e) => setFilter('applied_from', e.target.value)} />
+          <input
+            type="date"
+            value={params.get('applied_from') ?? ''}
+            onChange={(e) => setFilter('applied_from', e.target.value)}
+          />
         </label>
         <label>
           Applied to
-          <input type="date" value={params.get('applied_to') ?? ''} onChange={(e) => setFilter('applied_to', e.target.value)} />
+          <input
+            type="date"
+            value={params.get('applied_to') ?? ''}
+            onChange={(e) => setFilter('applied_to', e.target.value)}
+          />
         </label>
       </div>
 
       <ErrorText error={error} />
-      {data && data.length === 0 && <p className="muted">No applications match.</p>}
+      {data && data.length === 0 && (
+        <p className="muted">{query ? 'No applications match.' : 'No applications yet. Add one to get started.'}</p>
+      )}
       {data && data.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -85,7 +113,8 @@ export default function ApplicationsPage() {
                 <th>Role</th>
                 <th>Status</th>
                 <th>Applied</th>
-                <th>Location</th>
+                <th className="col-location">Location</th>
+                <th className="num">Last update</th>
               </tr>
             </thead>
             <tbody>
@@ -96,11 +125,17 @@ export default function ApplicationsPage() {
                   </td>
                   <td>{a.role}</td>
                   <td>
-                    <StatusBadge status={a.current_status} />
-                    {a.likely_ghosted && <span className="flag" title="No reply in 21+ days">No reply 21d+</span>}
+                    <StatusLabel status={a.current_status} />
                   </td>
-                  <td>{fmtDate(a.applied_on)}</td>
-                  <td>{a.location ?? '—'}</td>
+                  <td className="num">{fmtDate(a.applied_on)}</td>
+                  <td className="col-location">{a.location ?? '—'}</td>
+                  <td className="num muted">
+                    {a.likely_ghosted ? (
+                      <NoReplyFlag label={ago(a.last_status_change)} />
+                    ) : (
+                      ago(a.last_status_change)
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -109,6 +144,11 @@ export default function ApplicationsPage() {
       )}
     </div>
   )
+}
+
+function ago(value: string | null) {
+  const days = daysSince(value)
+  return days === null ? '—' : days === 0 ? 'today' : `${days}d ago`
 }
 
 function AddApplication() {

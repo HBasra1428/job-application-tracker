@@ -1,5 +1,6 @@
+import { ArrowLeftIcon, CalendarBlankIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   api,
@@ -13,7 +14,7 @@ import {
   type Status,
   formValues,
 } from '../api'
-import { Card, ErrorText, StatusBadge } from '../ui'
+import { Card, ErrorText, EventTag, NoReplyFlag, StatusLabel } from '../ui'
 import { ApplicationFields } from './Applications'
 
 const OPTIONAL_FIELDS = ['posting_url', 'location', 'applied_on', 'notes']
@@ -70,141 +71,154 @@ export default function ApplicationDetailPage() {
 
   return (
     <div className="stack">
-      <Link to="/applications" className="muted small">
-        ← All applications
+      <Link to="/applications" className="back">
+        <ArrowLeftIcon /> All applications
       </Link>
       <div className="page-header">
         <div>
           <h1>{app.company}</h1>
           <p className="subtitle">
-            {app.role} <StatusBadge status={app.current_status} />
-            {app.likely_ghosted && <span className="flag">No reply 21d+</span>}
+            {app.role} <StatusLabel status={app.current_status} />
+            {app.likely_ghosted && <NoReplyFlag />}
           </p>
         </div>
         {!readOnly && (
           <div className="row">
             <button className="secondary" onClick={() => setEditing(!editing)}>
-              {editing ? 'Cancel edit' : 'Edit'}
+              {editing ? (
+                'Cancel edit'
+              ) : (
+                <>
+                  <PencilSimpleIcon /> Edit
+                </>
+              )}
             </button>
+            <span className="divider" aria-hidden="true" />
             <button className="danger" onClick={deleteApp}>
-              Delete
+              <TrashIcon /> Delete
             </button>
           </div>
         )}
       </div>
       <ErrorText error={remove.error} />
 
-      {editing ? (
-        <Card title="Edit details">
-          <form className="form-grid" onSubmit={saveEdit}>
-            <ApplicationFields app={app} />
-            <div className="form-actions">
-              <ErrorText error={update.error} />
-              <button type="submit" disabled={update.isPending}>
-                Save changes
-              </button>
-            </div>
-          </form>
-        </Card>
-      ) : (
-        <Card>
-          <dl className="details">
-            <dt>Applied</dt>
-            <dd>{fmtDate(app.applied_on)}</dd>
-            <dt>Location</dt>
-            <dd>{app.location ?? '—'}</dd>
-            <dt>Posting</dt>
-            <dd>
-              {app.posting_url ? (
-                <a href={app.posting_url} target="_blank" rel="noreferrer noopener">
-                  {app.posting_url}
-                </a>
-              ) : (
-                '—'
-              )}
-            </dd>
-            <dt>Notes</dt>
-            <dd className="pre">{app.notes ?? '—'}</dd>
-          </dl>
-        </Card>
-      )}
-
-      <div className="grid-2">
-        <Card title="Status">
-          {readOnly ? null : app.allowed_transitions.length > 0 ? (
-            <div className="row wrap" role="group" aria-label="Move to">
-              <span className="muted small">Move to:</span>
-              {app.allowed_transitions.map((s) => (
-                <button key={s} className="secondary small" onClick={() => setStatus.mutate({ to_status: s })}>
-                  {STATUS_LABEL[s]}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="muted small">{STATUS_LABEL[app.current_status]} is a final status.</p>
-          )}
-          {!readOnly && (
-            <details className="override">
-              <summary>Override (correct a mistake)</summary>
-              <form className="row" onSubmit={submitOverride}>
-                <label>
-                  Force status
-                  <select name="to_status" defaultValue="">
-                    <option value="" disabled>
-                      Choose…
-                    </option>
-                    {STATUSES.filter((s) => s !== app.current_status).map((s) => (
-                      <option key={s} value={s}>
-                        {STATUS_LABEL[s]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="submit" className="secondary small">
-                  Apply override
-                </button>
+      <div className="detail-grid">
+        <div className="stack">
+          {editing ? (
+            <Card title="Edit details">
+              <form className="form-grid" onSubmit={saveEdit}>
+                <ApplicationFields app={app} />
+                <div className="form-actions">
+                  <ErrorText error={update.error} />
+                  <button type="submit" disabled={update.isPending}>
+                    Save changes
+                  </button>
+                </div>
               </form>
-            </details>
-          )}
-          <ErrorText error={setStatus.error} />
-
-          <h3>History</h3>
-          <ol className="timeline" aria-label="Status history">
-            {[...app.status_events].reverse().map((e) => (
-              <li key={e.id}>
-                <div>
-                  {e.from_status ? (
-                    <>
-                      {STATUS_LABEL[e.from_status]} → <strong>{STATUS_LABEL[e.to_status]}</strong>
-                    </>
+            </Card>
+          ) : (
+            <Card>
+              <dl className="details">
+                <dt>Applied</dt>
+                <dd>{fmtDate(app.applied_on)}</dd>
+                <dt>Location</dt>
+                <dd>{app.location ?? '—'}</dd>
+                <dt>Posting</dt>
+                <dd>
+                  {app.posting_url ? (
+                    <a href={app.posting_url} target="_blank" rel="noreferrer noopener">
+                      {app.posting_url}
+                    </a>
                   ) : (
-                    <>
-                      Created as <strong>{STATUS_LABEL[e.to_status]}</strong>
-                    </>
+                    '—'
                   )}
-                </div>
-                <div className="muted small">
-                  {fmtDateTime(e.occurred_at)} · {e.source === 'email' ? 'from an email' : 'manual'}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </Card>
+                </dd>
+                <dt>Notes</dt>
+                <dd className="pre">{app.notes ?? '—'}</dd>
+              </dl>
+            </Card>
+          )}
 
-        <Card title="Deadlines and interviews">
+          <Card title="Status">
+            {readOnly ? null : app.allowed_transitions.length > 0 ? (
+              <div className="row wrap" role="group" aria-label="Move to">
+                <span className="muted small">Move to:</span>
+                {app.allowed_transitions.map((s) => (
+                  <button key={s} className="secondary small" onClick={() => setStatus.mutate({ to_status: s })}>
+                    {STATUS_LABEL[s]}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="muted small">{STATUS_LABEL[app.current_status]} is a final status.</p>
+            )}
+            {!readOnly && (
+              <details className="override">
+                <summary>Override (correct a mistake)</summary>
+                <form className="row" onSubmit={submitOverride}>
+                  <label>
+                    Force status
+                    <select name="to_status" defaultValue="">
+                      <option value="" disabled>
+                        Choose…
+                      </option>
+                      {STATUSES.filter((s) => s !== app.current_status).map((s) => (
+                        <option key={s} value={s}>
+                          {STATUS_LABEL[s]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" className="secondary small">
+                    Apply override
+                  </button>
+                </form>
+              </details>
+            )}
+            <ErrorText error={setStatus.error} />
+
+            <h3>History</h3>
+            <ol className="timeline" aria-label="Status history">
+              {[...app.status_events].reverse().map((e) => (
+                <li key={e.id} style={{ '--dot': `var(--${e.to_status})` } as CSSProperties}>
+                  <div>
+                    {e.from_status ? (
+                      <>
+                        {STATUS_LABEL[e.from_status]} → <strong>{STATUS_LABEL[e.to_status]}</strong>
+                      </>
+                    ) : (
+                      <>
+                        Created as <strong>{STATUS_LABEL[e.to_status]}</strong>
+                      </>
+                    )}
+                  </div>
+                  <div className="muted small">
+                    {fmtDateTime(e.occurred_at)} · {e.source === 'email' ? 'from an email' : 'manual'}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </div>
+
+        <Card title="Deadlines and interviews" icon={<CalendarBlankIcon />}>
           {app.events.length === 0 ? (
             <p className="muted small">None yet.</p>
           ) : (
             <ul className="list">
               {app.events.map((e) => (
                 <li key={e.id}>
-                  <span className={`pill pill-${e.kind}`}>{e.kind === 'interview' ? 'Interview' : 'Deadline'}</span>
+                  <EventTag kind={e.kind} />
                   <div className="grow">
                     <div>{fmtDateTime(e.at)}</div>
                     {e.notes && <div className="muted small">{e.notes}</div>}
                   </div>
                   {!readOnly && (
-                    <button className="link small" onClick={() => removeEvent.mutate(e.id)} aria-label={`Remove ${e.kind} on ${fmtDateTime(e.at)}`}>
+                    <button
+                      className="link small"
+                      onClick={() => removeEvent.mutate(e.id)}
+                      aria-label={`Remove ${e.kind} on ${fmtDateTime(e.at)}`}
+                    >
                       Remove
                     </button>
                   )}

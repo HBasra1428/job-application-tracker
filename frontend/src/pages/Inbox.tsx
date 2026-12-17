@@ -1,3 +1,4 @@
+import { CheckCircleIcon, EnvelopeIcon, InfoIcon, TrayIcon, WarningIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -37,27 +38,29 @@ export default function InboxPage() {
   return (
     <div className="stack">
       <h1>Inbox</h1>
-      <p className="muted">
+      <p className="muted intro">
         Paste a confirmation, interview or rejection email. Confident matches update your applications; anything the
         parser isn't sure about waits here for you.
       </p>
-      {!readOnly && <PasteEmail appName={appName} />}
+      <div className="grid-2">
+        {!readOnly && <PasteEmail appName={appName} />}
 
-      <Card title={`Review queue (${pending.length})`}>
-        <ErrorText error={emails.error} />
-        {pending.length === 0 ? (
-          <p className="muted">Nothing to review.</p>
-        ) : (
-          <div className="stack">
-            {pending.map((e) => (
-              <ReviewItem key={e.id} email={e} apps={apps.data ?? []} readOnly={!!readOnly} />
-            ))}
-          </div>
-        )}
-      </Card>
+        <Card title={`Review queue (${pending.length})`} icon={<TrayIcon />}>
+          <ErrorText error={emails.error} />
+          {pending.length === 0 ? (
+            <p className="muted">Nothing to review.</p>
+          ) : (
+            <div className="stack">
+              {pending.map((e) => (
+                <ReviewItem key={e.id} email={e} apps={apps.data ?? []} readOnly={!!readOnly} />
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
 
       {handled.length > 0 && (
-        <Card title="Processed">
+        <Card title="Processed" icon={<CheckCircleIcon />} className="flush">
           <div className="table-wrap">
             <table>
               <thead>
@@ -71,15 +74,17 @@ export default function InboxPage() {
               <tbody>
                 {handled.map((e) => (
                   <tr key={e.id}>
-                    <td>{fmtDate(e.received_at)}</td>
-                    <td>{e.subject || '(no subject)'}</td>
+                    <td className="num">{fmtDate(e.received_at)}</td>
+                    <td className="wrap-cell">{e.subject || '(no subject)'}</td>
                     <td>{EMAIL_TYPE_LABEL[e.parsed_type]}</td>
                     <td>
                       {STATE_LABEL[e.review_state]}
                       {e.matched_application_id && appName(e.matched_application_id) && (
                         <>
                           {' · '}
-                          <Link to={`/applications/${e.matched_application_id}`}>{appName(e.matched_application_id)}</Link>
+                          <Link to={`/applications/${e.matched_application_id}`}>
+                            {appName(e.matched_application_id)}
+                          </Link>
                         </>
                       )}
                     </td>
@@ -105,7 +110,7 @@ function PasteEmail({ appName }: { appName: (id: number | null) => string | null
   }
 
   return (
-    <Card title="Add an email">
+    <Card title="Add an email" icon={<EnvelopeIcon />}>
       <form className="stack" onSubmit={submit}>
         <label>
           From
@@ -127,16 +132,21 @@ function PasteEmail({ appName }: { appName: (id: number | null) => string | null
       <div aria-live="polite">
         {result && (
           <p className={`result result-${result.review_state}`}>
-            {result.duplicate && 'Already processed this email. '}
-            <strong>{STATE_LABEL[result.review_state]}</strong>
-            {result.parsed_type !== 'not_job' && ` · ${EMAIL_TYPE_LABEL[result.parsed_type]}`}
-            {` · confidence ${Math.round(result.confidence * 100)}%`}
-            {result.review_state === 'auto_applied' && appName(result.matched_application_id) && (
-              <>
-                {' · '}
-                <Link to={`/applications/${result.matched_application_id}`}>{appName(result.matched_application_id)}</Link>
-              </>
-            )}
+            {result.review_state === 'pending' ? <WarningIcon size={18} /> : <InfoIcon size={18} />}
+            <span>
+              {result.duplicate && 'Already processed this email. '}
+              <strong>{STATE_LABEL[result.review_state]}</strong>
+              {result.parsed_type !== 'not_job' && ` · ${EMAIL_TYPE_LABEL[result.parsed_type]}`}
+              {` · confidence ${Math.round(result.confidence * 100)}%`}
+              {result.review_state === 'auto_applied' && appName(result.matched_application_id) && (
+                <>
+                  {' · '}
+                  <Link to={`/applications/${result.matched_application_id}`}>
+                    {appName(result.matched_application_id)}
+                  </Link>
+                </>
+              )}
+            </span>
           </p>
         )}
       </div>

@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter'
+import { IconContext } from '@phosphor-icons/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -11,7 +13,10 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        {/* Icons sit next to visible text, so screen readers skip them. */}
+        <IconContext.Provider value={{ size: 16, 'aria-hidden': true }}>
+          <App />
+        </IconContext.Provider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

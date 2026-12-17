@@ -49,6 +49,7 @@ flowchart LR
 - **Every query is scoped by `user_id`.** Another user's id returns 404, and a test proves user A can't read or change user B's applications, events or emails.
 - **One origin.** In production FastAPI serves the built React app, so the auth cookie is `SameSite=Lax`, there is no CORS configuration to get wrong, and the app deploys as one service.
 - **Enums as VARCHAR + CHECK.** Portable between Postgres and SQLite and easy to extend in a migration, while the database still rejects bad values.
+- **A dense, flat UI with light and dark themes.** Teal is for actions, orange only for things that need you. Statuses are shown as a coloured dot plus a label, and every colour pair meets WCAG AA in both themes. The tokens and rules are in [frontend/DESIGN.md](frontend/DESIGN.md).
 
 ## Run it
 

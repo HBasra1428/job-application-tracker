@@ -84,7 +84,7 @@ test('edit, add an interview date and see it on the dashboard, then delete', asy
   await page.getByRole('link', { name: 'RBC — Developer Co-op' }).click()
   page.once('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Delete' }).click()
-  await expect(page.getByText('No applications match.')).toBeVisible()
+  await expect(page.getByText('No applications yet.')).toBeVisible()
 })
 
 test('search and filter the list', async ({ page }) => {
@@ -153,4 +153,14 @@ test('demo account is read-only', async ({ page }) => {
   await page.getByRole('link', { name: 'Inbox' }).click()
   await expect(page.getByRole('article')).toHaveCount(2)
   await expect(page.getByRole('button', { name: 'Confirm' }).first()).toBeDisabled()
+})
+
+test('theme choice survives a reload; inbox shows how many emails need review', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Try the demo' }).click()
+  await expect(page.getByRole('link', { name: 'Inbox 2 to review' })).toBeVisible()
+  await page.getByLabel('Theme').selectOption('dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByLabel('Theme')).toHaveValue('dark')
 })
