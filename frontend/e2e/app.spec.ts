@@ -7,7 +7,7 @@ async function signUp(page: Page) {
   await page.getByLabel('Email').fill(email)
   await page.getByLabel('Password').fill('correct-horse-battery')
   await page.getByRole('button', { name: 'Sign up' }).click()
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
   return email
 }
 
@@ -38,7 +38,7 @@ test('sign up, log out and log back in', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Wrong email or password')
   await page.getByLabel('Password').fill('correct-horse-battery')
   await page.getByRole('button', { name: 'Log in' }).click()
-  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
 })
 
 test('status pipeline: allowed moves, history timeline and override', async ({ page }) => {
@@ -77,11 +77,11 @@ test('edit, add an interview date and see it on the dashboard, then delete', asy
   await page.getByRole('button', { name: 'Add date' }).click()
   await expect(page.getByText('Panel round')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page.getByRole('link', { name: 'RBC — Developer Co-op' })).toBeVisible()
+  await page.getByRole('link', { name: 'Today' }).click()
+  await expect(page.getByRole('link', { name: 'RBC, Developer Co-op' })).toBeVisible()
   await expect(page.getByText(/Panel round/)).toBeVisible()
 
-  await page.getByRole('link', { name: 'RBC — Developer Co-op' }).click()
+  await page.getByRole('link', { name: 'RBC, Developer Co-op' }).click()
   page.once('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('No applications yet.')).toBeVisible()
@@ -105,8 +105,8 @@ test('search and filter the list', async ({ page }) => {
   await expect(rows.first()).toContainText('Stripe')
 
   // Dashboard status tiles link to the filtered list.
-  await page.getByRole('link', { name: 'Dashboard' }).click()
-  await page.getByRole('link', { name: 'Rejected: 1' }).click()
+  await page.getByRole('link', { name: 'Today' }).click()
+  await page.getByRole('link', { name: 'Rejected 1' }).click()
   await expect(page).toHaveURL(/status=rejected/)
   await expect(rows).toHaveCount(1)
 })
@@ -122,7 +122,7 @@ test('confident emails update data; unsure ones wait in the review queue', async
   ] as const
   await pasteEmail(page, ...confirmation)
   await expect(page.getByText('Applied automatically').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Stripe — Software Engineering Intern' }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Stripe, Software Engineering Intern' }).first()).toBeVisible()
 
   // Pasting the same email again changes nothing.
   await pasteEmail(page, ...confirmation)
@@ -137,7 +137,7 @@ test('confident emails update data; unsure ones wait in the review queue', async
   await item.getByRole('button', { name: 'Confirm' }).click()
   await expect(page.getByText('Nothing to review.')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Stripe — Software Engineering Intern' }).first().click()
+  await page.getByRole('link', { name: 'Stripe, Software Engineering Intern' }).first().click()
   const history = page.getByRole('list', { name: 'Status history' }).getByRole('listitem')
   await expect(history).toHaveText([/Applied → Interview.*from an email/, /Created as Applied.*from an email/])
 })
@@ -147,6 +147,10 @@ test('demo account is read-only', async ({ page }) => {
   await page.getByRole('button', { name: 'Try the demo' }).click()
   await expect(page.getByText(/read-only demo/)).toBeVisible()
   await expect(page.getByTestId('response-rate')).toHaveText(/\d+%/)
+  // The brief is written from the seed data: next interview, emails to review, the quietest application.
+  await expect(page.getByTestId('brief')).toHaveText(
+    /^Interview with RBC .*Two emails to look at, and Wealthsimple has gone quiet for \d+ days\.$/,
+  )
   await page.getByRole('link', { name: 'Applications', exact: true }).click()
   await expect(page.locator('tbody tr')).toHaveCount(12)
   await expect(page.getByRole('button', { name: 'Add application' })).toHaveCount(0)

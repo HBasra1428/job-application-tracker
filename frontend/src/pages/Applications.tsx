@@ -1,4 +1,3 @@
-import { MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -14,7 +13,7 @@ import {
   type ApplicationDetail,
   formValues,
 } from '../api'
-import { Card, ErrorText, NoReplyFlag, StatusLabel } from '../ui'
+import { ErrorText, NoReplyFlag, StatusLabel } from '../ui'
 
 const FILTERS = ['q', 'status', 'applied_from', 'applied_to'] as const
 
@@ -37,118 +36,117 @@ export default function ApplicationsPage() {
   }
 
   return (
-    <div className="stack">
-      <div className="page-header">
-        <div className="title-row">
-          <h1>Applications</h1>
-          {data && <span className="muted num">{data.length} shown</span>}
-        </div>
+    <div className="page">
+      <div className="page-head">
+        <h1>
+          Applications
+          {data && <span className="count">{data.length} shown</span>}
+        </h1>
         {!readOnly && (
-          <button onClick={() => setAdding(!adding)}>
-            {adding ? (
-              'Cancel'
-            ) : (
-              <>
-                <PlusIcon weight="bold" /> Add application
-              </>
-            )}
+          <button className={adding ? 'quiet' : undefined} onClick={() => setAdding(!adding)}>
+            {adding ? 'Cancel' : 'Add application'}
           </button>
         )}
       </div>
 
       {adding && <AddApplication />}
 
-      <div className="toolbar" role="search">
-        <label>
-          Search
-          <span className="input-icon">
-            <MagnifyingGlassIcon />
+      <div className="section">
+        <div className="filters" role="search">
+          <label>
+            Search
             <input
               type="search"
               placeholder="Company or role"
               defaultValue={params.get('q') ?? ''}
               onChange={(e) => setFilter('q', e.target.value)}
             />
-          </span>
-        </label>
-        <label>
-          Status
-          <select value={params.get('status') ?? ''} onChange={(e) => setFilter('status', e.target.value)}>
-            <option value="">All statuses</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Applied from
-          <input
-            type="date"
-            value={params.get('applied_from') ?? ''}
-            onChange={(e) => setFilter('applied_from', e.target.value)}
-          />
-        </label>
-        <label>
-          Applied to
-          <input
-            type="date"
-            value={params.get('applied_to') ?? ''}
-            onChange={(e) => setFilter('applied_to', e.target.value)}
-          />
-        </label>
-      </div>
-
-      <ErrorText error={error} />
-      {data && data.length === 0 && (
-        <p className="muted">{query ? 'No applications match.' : 'No applications yet. Add one to get started.'}</p>
-      )}
-      {data && data.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Company</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Applied</th>
-                <th className="col-location">Location</th>
-                <th className="num">Last update</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((a) => (
-                <tr key={a.id}>
-                  <td>
-                    <Link to={`/applications/${a.id}`}>{a.company}</Link>
-                  </td>
-                  <td>{a.role}</td>
-                  <td>
-                    <StatusLabel status={a.current_status} />
-                  </td>
-                  <td className="num">{fmtDate(a.applied_on)}</td>
-                  <td className="col-location">{a.location ?? '—'}</td>
-                  <td className="num muted">
-                    {a.likely_ghosted ? (
-                      <NoReplyFlag label={ago(a.last_status_change)} />
-                    ) : (
-                      ago(a.last_status_change)
-                    )}
-                  </td>
-                </tr>
+          </label>
+          <label>
+            Status
+            <select value={params.get('status') ?? ''} onChange={(e) => setFilter('status', e.target.value)}>
+              <option value="">All statuses</option>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABEL[s]}
+                </option>
               ))}
-            </tbody>
-          </table>
+            </select>
+          </label>
+          <label>
+            Applied from
+            <input
+              type="date"
+              value={params.get('applied_from') ?? ''}
+              onChange={(e) => setFilter('applied_from', e.target.value)}
+            />
+          </label>
+          <label>
+            Applied to
+            <input
+              type="date"
+              value={params.get('applied_to') ?? ''}
+              onChange={(e) => setFilter('applied_to', e.target.value)}
+            />
+          </label>
         </div>
-      )}
+
+        <ErrorText error={error} />
+        {data && data.length === 0 && (
+          <p className="soft">
+            {query
+              ? 'No applications match. Try a shorter search or clear the filters.'
+              : "No applications yet. Add the first one you're working on."}
+          </p>
+        )}
+        {data && data.length > 0 && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th className="nowrap col-date">Applied</th>
+                  <th className="col-location">Location</th>
+                  <th className="nowrap col-date">Last change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.map((a) => (
+                  <tr key={a.id}>
+                    <td>
+                      <Link to={`/applications/${a.id}`} className="who">
+                        {a.company}
+                      </Link>
+                    </td>
+                    <td>{a.role}</td>
+                    <td className="nowrap">
+                      <StatusLabel status={a.current_status} />
+                    </td>
+                    <td className="nowrap col-date">{fmtDate(a.applied_on)}</td>
+                    <td className="col-location">{a.location ?? '—'}</td>
+                    <td className="nowrap soft col-date">
+                      {a.likely_ghosted ? (
+                        <NoReplyFlag days={daysSince(a.last_status_change)} />
+                      ) : (
+                        ago(a.last_status_change)
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
 
 function ago(value: string | null) {
   const days = daysSince(value)
-  return days === null ? '—' : days === 0 ? 'today' : `${days}d ago`
+  return days === null ? '—' : days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`
 }
 
 function AddApplication() {
@@ -161,7 +159,8 @@ function AddApplication() {
   }
 
   return (
-    <Card title="New application">
+    <section className="panel section">
+      <h2>New application</h2>
       <form className="form-grid" onSubmit={submit}>
         <ApplicationFields />
         <label>
@@ -178,7 +177,7 @@ function AddApplication() {
           </button>
         </div>
       </form>
-    </Card>
+    </section>
   )
 }
 
@@ -207,7 +206,7 @@ export function ApplicationFields({ app }: { app?: Application }) {
         Date applied
         <input name="applied_on" type="date" defaultValue={app ? (app.applied_on ?? '') : today} />
       </label>
-      <label className="span-2">
+      <label className="wide">
         Notes
         <textarea name="notes" rows={3} defaultValue={app?.notes ?? ''} />
       </label>

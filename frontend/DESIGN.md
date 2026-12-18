@@ -1,68 +1,89 @@
-# Design system: dense console
+# Design: the job-search notebook
 
-The UI rules for the tracker. Change tokens in `src/index.css`, not in components.
+**Subject:** a personal tracker for a student hunting co-ops, internships and new-grad roles.
+**Audience:** first, recruiters opening the live demo from a portfolio; then the job seeker using it every day.
+**Primary job:** answer "what needs me today?" in one glance, then make updating an application quick.
 
-## Direction
+## Concept
 
-- **Style:** dense data console, flat. Borders, no shadows or gradients. Compact rows; more on screen at once.
-- **Palette:** teal is the brand and interactive colour (primary buttons, links, focus ring, active nav). Orange means "needs attention" (Inbox review count, the "No reply 21d+" flag). It is never a second button colour.
-- **Theme:** light and dark, designed together. They follow the OS by default; a System / Light / Dark switch in the sidebar overrides that, saved in `localStorage`.
-- **Type:** Inter (variable, bundled with `@fontsource-variable/inter`, no Google requests).
-- **Icons:** Phosphor (`@phosphor-icons/react`), regular weight, 16px inline and 20px in nav. Decorative icons next to text are `aria-hidden`.
-- **Status:** coloured dot + text label. Colour is never the only cue.
+A well-kept notebook rather than a dashboard. The home page opens with a short **written brief**, two or three plain sentences built from your data. For example: "Interview with RBC on Friday. Two emails to look at, and TD Bank has gone quiet for 23 days." The brief is the one bold element. Everything around it stays quiet: lists on paper, separated by space and a few rules, with no grid of cards.
 
-## Colour tokens (all pairs checked against WCAG AA)
+## Colour
 
-| Token | Light | Dark | Check |
+| Name | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#F6F8F8` | `#0B1413` | |
-| `--surface` | `#FFFFFF` | `#101C1B` | |
-| `--surface-2` (hover, inset) | `#EEF3F2` | `#162625` | |
-| `--border` | `#D6E1DF` | `#27403E` | |
-| `--text` | `#0F2422` | `#E3EFEE` | 16.2 / 14.8 : 1 |
-| `--muted` | `#4B5F5D` | `#9BB0AE` | 6.8 / 7.7 : 1 |
-| `--primary` | `#0F766E` | `#2DD4BF` | 5.5 / 9.4 : 1 |
-| `--on-primary` | `#FFFFFF` | `#042F2E` | 5.5 / 7.8 : 1 |
-| `--accent` (attention) | `#C2410C` | `#FB923C` | 5.2 / 7.7 : 1 |
-| `--danger` | `#B91C1C` | `#F87171` | 6.5 / 6.3 : 1 |
+| Paper | `#FCFCFA` | `#121722` | page |
+| Sunk | `#F2F3F0` | `#1A2030` | inputs, hovered rows, pasted email text |
+| Ink | `#1B2A4A` | `#E6E9F0` | text, primary buttons (fountain-pen navy, not black) |
+| Soft ink | `#566079` | `#A3ABBD` | secondary text, closed applications |
+| Blue | `#2B4ACB` | `#9DB2FF` | links, focus ring |
+| Highlighter | `#FFE45C` | `#5A4B00` | marks the things that need you, like a highlighter swipe behind the text |
 
-The palette tool suggested orange `#EA580C`. It's darkened to `#C2410C` because white text on `#EA580C` is only 3.6:1.
+Offer is green ink (`#1F7A4D` / `#6FD49C`) and errors are red (`#B3261E` / `#FF8A80`). Every text pair is 5:1 or better in both themes; ink on highlighter is 11:1 light and 7:1 dark. There's no rainbow of status colours.
 
-Status dots (at least 3:1 against the surface in both themes; all measured 4.8:1 or more):
+## Type
 
-| Status | Light | Dark |
-|---|---|---|
-| Saved | `#64748B` (hollow ring) | `#94A3B8` |
-| Applied | `#2563EB` | `#60A5FA` |
-| OA / Assessment | `#7C3AED` | `#A78BFA` |
-| Interview | `#B45309` | `#FBBF24` |
-| Offer | `#15803D` | `#4ADE80` |
-| Rejected | `#DC2626` | `#F87171` |
-| Ghosted | `#78716C` | `#A8A29E` |
+- **Newsreader** (variable serif with optical sizes, bundled locally) sets the brief, page titles, company names and section headings. Its text cut makes the sentences read like writing, not a display stunt.
+- **Public Sans** (bundled locally) sets the interface: labels, tables, forms, buttons. It has tabular figures for dates and counts.
+- Scale, from *The Elements of Typographic Style*: 13 / 15 / **16 base** / 20 / 26 / 40. The brief is 40px with a 1.2 line height. Body text is 16px with a 1.55 line height. All headings are sentence case: no all-caps labels, no tracked-out eyebrows.
+- Reading width: the brief and the inbox text stay under about 65 characters wide.
 
-## Type and spacing
+## Status
 
-- Sizes: 12 (labels, table headers) / 13 (secondary) / **14 base** / 16 (card titles) / 20 (page title) / 24 (stat numbers). Inputs are 16px below 768px so iOS doesn't zoom.
-- Weights: 400 body, 500 labels and nav, 600 headings and numbers. Line height 1.5 for body text, 1.25 for headings. `tabular-nums` on every count and date column.
-- Spacing on a 4px grid: 4 / 8 / 12 / 16 / 24 / 32. Table rows are about 36px tall. Controls are 32px tall on desktop and 40px below 768px, so they're easy to tap.
-- Radius: 6px for controls, 8px for cards.
-- Motion: 120ms colour and background transitions only. `prefers-reduced-motion` turns them off.
+Status is the word plus a small **checklist of four ticks** (Applied, OA, Interview, Offer), filled up to the current stage, like ticking boxes in a notebook. Saved has none filled. Rejected and Ghosted show the word in soft ink with a ✕. The ticks are decoration for screen readers, because the word is always there.
 
 ## Layout
 
-- **1024px and up:** fixed 220px left sidebar with the brand, nav (Dashboard, Applications, Inbox plus the pending count), then the theme switch, the user's email and Log out, set apart at the bottom. Content is capped at 1280px wide.
-- **Below 1024px:** the sidebar turns into a top bar with the same items; nav labels stay visible. No horizontal scroll at 375px, and tables scroll inside their own box.
-- The demo banner sits at the top of the content area.
-- Focus rings stay visible (2px teal, 2px offset). There's a "Skip to content" link.
+Everything is left-aligned. A slim header holds the wordmark, text tabs (Today, Applications, Inbox 2) and, on the right, the theme switch and account. There's no sidebar.
 
-## Pages
+```
+Job search notebook     Today  Applications  Inbox 2          ◐   demo@…  Log out
+────────────────────────────────────────────────────────────────────────────────
+Wednesday 17 December
 
-- **Dashboard:** a row of key numbers (Applications, Response rate, Upcoming this week, No reply 21d+). Then a **pipeline bar**: one stacked bar of statuses, each segment a link to the filtered list, with a compact row of count tiles under it. Then Upcoming and No reply side by side.
-- **Applications:** the title with a result count and the Add button. One filter toolbar (search with icon, status, applied from and to). A dense table: Company, Role, Status, Applied, Location, Last update (days).
-- **Application detail:** a back link, then a header with company, role, status and Edit / Delete (Delete set apart, in the danger colour). On the left: details, then the status actions and history timeline (history dots in status colours). On the right: deadlines and interviews.
-- **Inbox:** two columns on desktop, the paste form on the left and the review queue on the right. The processed-emails table goes underneath.
-- **Login:** a centred card with the brand mark and Log in / Sign up, with Try the demo below.
+Interview with RBC on Friday.
+Two emails to look at, and TD Bank                         ← brief, Newsreader 40
+has gone quiet for 23 days.
 
-## Not doing
+Coming up
+Fri 18   Interview   RBC, Software Developer Co-op          Final round, panel
+Sun 20   Deadline    TD Bank, Data Engineering Co-op        HackerRank OA due
 
-Skeleton loaders (the API is local and fast), bulk edit, charts beyond the pipeline bar, animations beyond hover and colour.
+Needs a nudge
+▓Wealthsimple, Full Stack Co-op▓   quiet for 29 days          Mark ghosted
+
+Where things stand
+Saved 1   Applied 3   OA 2   Interview 2   Offer 1        Closed 3
+64% of your applications have had a reply
+```
+
+- **Today:** one reading column about 720px wide.
+- **Applications:** a wider column (1080px). A plain table divided by rules, with no box around it. Each company name links to its page.
+- **Application page:** the company in Newsreader 40px with the role under it. "Interview since 26 Nov" and the next moves as buttons. The main column holds the history as a dated log (it really is a sequence, so a timeline fits). The side column holds details and upcoming dates.
+- **Inbox:** "Paste an email" as a roomy writing area. Each email waiting for review reads like a letter: sender and subject, then one sentence ("Looks like an interview invite for Arcurve, 81% sure") and the controls on one tidy row.
+- **Login (the first impression for recruiters):** two columns. On the left, a line in Newsreader ("Every application and every reply, in one notebook") above a small real-looking sample brief. On the right, **Try the demo** as the main button, with log in and sign up beneath it.
+
+```
+┌──────────────────────────────────┬──────────────────────┐
+│ Every application and every      │  [ Try the demo ]    │
+│ reply, in one notebook.          │                      │
+│                                  │  Log in              │
+│  "Interview with RBC on Friday…" │  Email ____________  │
+│   (sample brief, soft ink)       │  Password _________  │
+│                                  │  Log in  ·  Sign up  │
+└──────────────────────────────────┴──────────────────────┘
+```
+
+## Principles
+
+1. Sentences before numbers. Say what's happening ("TD Bank has gone quiet for 23 days"), not just how many.
+2. Yellow highlighter means something needs you. It's used only for that.
+3. Structure comes from space and type, with rules only between rows of a list. No cards, shadows or gradients.
+4. Controls are plain and clearly clickable. Inputs keep a full border, because underline-only inputs are hard to spot. Primary buttons are ink-filled. Pill-shaped buttons, 4px inputs.
+5. Motion only answers your actions (a row you just changed briefly holds the highlighter). Reduced-motion settings turn it off.
+
+## Avoided on purpose
+
+- **The usual generated-page defaults:** a cream background with terracotta, a dark background with one neon accent, a card grid, a row of big-number stats, all-caps eyebrow labels, small text in a monospace font, "→" on links.
+- **Trendy display serifs** (Fraunces, Instrument Serif), because they read as template.
+- **Rainbow status dots**, replaced by ticks and words.

@@ -1,9 +1,9 @@
-import { ArrowLeftIcon, CalendarBlankIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   api,
+  daysSince,
   fmtDate,
   fmtDateTime,
   STATUS_LABEL,
@@ -14,7 +14,7 @@ import {
   type Status,
   formValues,
 } from '../api'
-import { Card, ErrorText, EventTag, NoReplyFlag, StatusLabel } from '../ui'
+import { ErrorText, NoReplyFlag, Section, StatusLabel } from '../ui'
 import { ApplicationFields } from './Applications'
 
 const OPTIONAL_FIELDS = ['posting_url', 'location', 'applied_on', 'notes']
@@ -64,61 +64,133 @@ export default function ApplicationDetailPage() {
   }
 
   function deleteApp() {
-    if (confirm(`Delete ${app!.company} — ${app!.role} and its whole history? This can't be undone.`)) {
+    if (confirm(`Delete ${app!.company}, ${app!.role}, and its whole history? This can't be undone.`)) {
       remove.mutate(undefined, { onSuccess: () => navigate('/applications') })
     }
   }
 
-  return (
-    <div className="stack">
-      <Link to="/applications" className="back">
-        <ArrowLeftIcon /> All applications
-      </Link>
-      <div className="page-header">
-        <div>
-          <h1>{app.company}</h1>
-          <p className="subtitle">
-            {app.role} <StatusLabel status={app.current_status} />
-            {app.likely_ghosted && <NoReplyFlag />}
-          </p>
-        </div>
-        {!readOnly && (
-          <div className="row">
-            <button className="secondary" onClick={() => setEditing(!editing)}>
-              {editing ? (
-                'Cancel edit'
-              ) : (
-                <>
-                  <PencilSimpleIcon /> Edit
-                </>
-              )}
-            </button>
-            <span className="divider" aria-hidden="true" />
-            <button className="danger" onClick={deleteApp}>
-              <TrashIcon /> Delete
-            </button>
-          </div>
-        )}
-      </div>
-      <ErrorText error={remove.error} />
+  const since = app.status_events.at(-1)?.occurred_at
 
-      <div className="detail-grid">
-        <div className="stack">
-          {editing ? (
-            <Card title="Edit details">
-              <form className="form-grid" onSubmit={saveEdit}>
-                <ApplicationFields app={app} />
-                <div className="form-actions">
-                  <ErrorText error={update.error} />
-                  <button type="submit" disabled={update.isPending}>
-                    Save changes
-                  </button>
+  return (
+    <div className="page">
+      <div className="section">
+        <Link to="/applications" className="back">
+          All applications
+        </Link>
+        <div className="dossier-head">
+          <div>
+            <h1>{app.company}</h1>
+            <p className="role">{app.role}</p>
+          </div>
+          {!readOnly && (
+            <div className="moves">
+              <button className="quiet" onClick={() => setEditing(!editing)}>
+                {editing ? 'Cancel edit' : 'Edit'}
+              </button>
+              <button className="danger" onClick={deleteApp}>
+                Delete
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="status-line">
+          <StatusLabel status={app.current_status} />
+          {since && <span className="soft">since {fmtDate(since)}</span>}
+          {app.likely_ghosted && <NoReplyFlag days={daysSince(app.last_status_change)} />}
+        </div>
+        <ErrorText error={remove.error} />
+      </div>
+
+      {editing && (
+        <section className="panel section">
+          <h2>Edit details</h2>
+          <form className="form-grid" onSubmit={saveEdit}>
+            <ApplicationFields app={app} />
+            <div className="form-actions">
+              <ErrorText error={update.error} />
+              <button type="submit" disabled={update.isPending}>
+                Save changes
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <div className="dossier">
+        <div className="page">
+          {!readOnly && (
+            <Section title="Status">
+              {app.allowed_transitions.length > 0 ? (
+                <div className="moves" role="group" aria-label="Move to">
+                  <span className="soft small">Move to</span>
+                  {STATUSES.filter((s) => app.allowed_transitions.includes(s)).map((s) => (
+                    <button key={s} className="quiet small" onClick={() => setStatus.mutate({ to_status: s })}>
+                      {STATUS_LABEL[s]}
+                    </button>
+                  ))}
                 </div>
-              </form>
-            </Card>
-          ) : (
-            <Card>
-              <dl className="details">
+              ) : (
+                <p className="soft">{STATUS_LABEL[app.current_status]} is a final status.</p>
+              )}
+              {
+                <details className="override">
+                  <summary>Override (correct a mistake)</summary>
+                  <form className="row" onSubmit={submitOverride}>
+                    <label>
+                      Force status
+                      <select name="to_status" defaultValue="">
+                        <option value="" disabled>
+                          Choose…
+                        </option>
+                        {STATUSES.filter((s) => s !== app.current_status).map((s) => (
+                          <option key={s} value={s}>
+                            {STATUS_LABEL[s]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button type="submit" className="quiet">
+                      Apply override
+                    </button>
+                  </form>
+                </details>
+              }
+              <ErrorText error={setStatus.error} />
+            </Section>
+          )}
+
+          <Section title="History">
+            <ol className="log" aria-label="Status history">
+              {[...app.status_events].reverse().map((e) => (
+                <li key={e.id}>
+                  <time dateTime={e.occurred_at}>{fmtDate(e.occurred_at)}</time>
+                  <div>
+                    <div>
+                      {e.from_status ? (
+                        <>
+                          {STATUS_LABEL[e.from_status]} → <strong>{STATUS_LABEL[e.to_status]}</strong>
+                        </>
+                      ) : (
+                        <>
+                          Created as <strong>{STATUS_LABEL[e.to_status]}</strong>
+                        </>
+                      )}
+                    </div>
+                    <div className="how">
+                      {new Date(e.occurred_at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })},{' '}
+                      {e.source === 'email' ? 'from an email' : 'by you'}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        </div>
+
+        <div className="page">
+          {!editing && (
+            <Section title="Details">
+              <dl className="facts">
                 <dt>Applied</dt>
                 <dd>{fmtDate(app.applied_on)}</dd>
                 <dt>Location</dt>
@@ -127,7 +199,7 @@ export default function ApplicationDetailPage() {
                 <dd>
                   {app.posting_url ? (
                     <a href={app.posting_url} target="_blank" rel="noreferrer noopener">
-                      {app.posting_url}
+                      {app.posting_url.replace(/^https?:\/\//, '')}
                     </a>
                   ) : (
                     '—'
@@ -136,123 +208,66 @@ export default function ApplicationDetailPage() {
                 <dt>Notes</dt>
                 <dd className="pre">{app.notes ?? '—'}</dd>
               </dl>
-            </Card>
+            </Section>
           )}
 
-          <Card title="Status">
-            {readOnly ? null : app.allowed_transitions.length > 0 ? (
-              <div className="row wrap" role="group" aria-label="Move to">
-                <span className="muted small">Move to:</span>
-                {app.allowed_transitions.map((s) => (
-                  <button key={s} className="secondary small" onClick={() => setStatus.mutate({ to_status: s })}>
-                    {STATUS_LABEL[s]}
-                  </button>
-                ))}
-              </div>
+          <Section title="Interviews and deadlines">
+            {app.events.length === 0 ? (
+              <p className="soft">Nothing scheduled.</p>
             ) : (
-              <p className="muted small">{STATUS_LABEL[app.current_status]} is a final status.</p>
+              <ul className="entries dates">
+                {app.events.map((e) => (
+                  <li key={e.id}>
+                    <div>
+                      <div className="when">{fmtDateTime(e.at)}</div>
+                      <div className="soft small">
+                        {e.kind === 'interview' ? 'Interview' : 'Deadline'}
+                        {e.notes && `: ${e.notes}`}
+                      </div>
+                    </div>
+                    {!readOnly && (
+                      <button
+                        className="text small"
+                        onClick={() => removeEvent.mutate(e.id)}
+                        aria-label={`Remove ${e.kind} on ${fmtDateTime(e.at)}`}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
             {!readOnly && (
-              <details className="override">
-                <summary>Override (correct a mistake)</summary>
-                <form className="row" onSubmit={submitOverride}>
+              <form className="panel section" onSubmit={submitEvent}>
+                <h2>Add a date</h2>
+                <div className="form-grid">
                   <label>
-                    Force status
-                    <select name="to_status" defaultValue="">
-                      <option value="" disabled>
-                        Choose…
-                      </option>
-                      {STATUSES.filter((s) => s !== app.current_status).map((s) => (
-                        <option key={s} value={s}>
-                          {STATUS_LABEL[s]}
-                        </option>
-                      ))}
+                    Type
+                    <select name="kind" defaultValue="interview">
+                      <option value="interview">Interview</option>
+                      <option value="deadline">Deadline</option>
                     </select>
                   </label>
-                  <button type="submit" className="secondary small">
-                    Apply override
-                  </button>
-                </form>
-              </details>
-            )}
-            <ErrorText error={setStatus.error} />
-
-            <h3>History</h3>
-            <ol className="timeline" aria-label="Status history">
-              {[...app.status_events].reverse().map((e) => (
-                <li key={e.id} style={{ '--dot': `var(--${e.to_status})` } as CSSProperties}>
-                  <div>
-                    {e.from_status ? (
-                      <>
-                        {STATUS_LABEL[e.from_status]} → <strong>{STATUS_LABEL[e.to_status]}</strong>
-                      </>
-                    ) : (
-                      <>
-                        Created as <strong>{STATUS_LABEL[e.to_status]}</strong>
-                      </>
-                    )}
-                  </div>
-                  <div className="muted small">
-                    {fmtDateTime(e.occurred_at)} · {e.source === 'email' ? 'from an email' : 'manual'}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        </div>
-
-        <Card title="Deadlines and interviews" icon={<CalendarBlankIcon />}>
-          {app.events.length === 0 ? (
-            <p className="muted small">None yet.</p>
-          ) : (
-            <ul className="list">
-              {app.events.map((e) => (
-                <li key={e.id}>
-                  <EventTag kind={e.kind} />
-                  <div className="grow">
-                    <div>{fmtDateTime(e.at)}</div>
-                    {e.notes && <div className="muted small">{e.notes}</div>}
-                  </div>
-                  {!readOnly && (
-                    <button
-                      className="link small"
-                      onClick={() => removeEvent.mutate(e.id)}
-                      aria-label={`Remove ${e.kind} on ${fmtDateTime(e.at)}`}
-                    >
-                      Remove
+                  <label>
+                    When
+                    <input name="at" type="datetime-local" required />
+                  </label>
+                  <label className="wide">
+                    Details
+                    <input name="notes" maxLength={2000} placeholder="Panel with three engineers" />
+                  </label>
+                  <div className="form-actions">
+                    <ErrorText error={addEvent.error ?? removeEvent.error} />
+                    <button type="submit" className="quiet" disabled={addEvent.isPending}>
+                      Add date
                     </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {!readOnly && (
-            <form className="stack small-gap" onSubmit={submitEvent}>
-              <h3>Add a date</h3>
-              <div className="row wrap">
-                <label>
-                  Type
-                  <select name="kind" defaultValue="interview">
-                    <option value="interview">Interview</option>
-                    <option value="deadline">Deadline</option>
-                  </select>
-                </label>
-                <label>
-                  When
-                  <input name="at" type="datetime-local" required />
-                </label>
-              </div>
-              <label>
-                Details
-                <input name="notes" maxLength={2000} placeholder="e.g. Panel with 3 engineers" />
-              </label>
-              <ErrorText error={addEvent.error ?? removeEvent.error} />
-              <button type="submit" className="secondary" disabled={addEvent.isPending}>
-                Add date
-              </button>
-            </form>
-          )}
-        </Card>
+                  </div>
+                </div>
+              </form>
+            )}
+          </Section>
+        </div>
       </div>
     </div>
   )

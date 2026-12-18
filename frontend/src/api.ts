@@ -117,6 +117,15 @@ export function useMe() {
   return useQuery({ queryKey: ['me'], queryFn: () => api<User>('/auth/me') })
 }
 
+/** Emails waiting for review: the header count and the Today brief share this cached query. */
+export function usePendingEmails(enabled = true) {
+  return useQuery({
+    queryKey: ['emails', 'pending'],
+    queryFn: () => api<Email[]>('/emails?review_state=pending'),
+    enabled,
+  })
+}
+
 /** A mutation that refreshes every query on success: the data set is small, so simple beats precise. */
 export function useApiMutation<TVars, TResult = unknown>(fn: (vars: TVars) => Promise<TResult>) {
   const qc = useQueryClient()
