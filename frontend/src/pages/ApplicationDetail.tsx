@@ -73,7 +73,7 @@ export default function ApplicationDetailPage() {
 
   return (
     <div className="page">
-      <div className="section">
+      <header className="band section">
         <Link to="/applications" className="back">
           All applications
         </Link>
@@ -94,12 +94,12 @@ export default function ApplicationDetailPage() {
           )}
         </div>
         <div className="status-line">
-          <StatusLabel status={app.current_status} />
+          <StatusLabel key={app.current_status} status={app.current_status} />
           {since && <span className="soft">since {fmtDate(since)}</span>}
           {app.likely_ghosted && <NoReplyFlag days={daysSince(app.last_status_change)} />}
         </div>
         <ErrorText error={remove.error} />
-      </div>
+      </header>
 
       {editing && (
         <section className="panel section">

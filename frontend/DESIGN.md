@@ -1,4 +1,4 @@
-# Design: the job-search notebook
+# Design: the marked-up notebook
 
 **Subject:** a personal tracker for a student hunting co-ops, internships and new-grad roles.
 **Audience:** first, recruiters opening the live demo from a portfolio; then the job seeker using it every day.
@@ -6,84 +6,65 @@
 
 ## Concept
 
-A well-kept notebook rather than a dashboard. The home page opens with a short **written brief**, two or three plain sentences built from your data. For example: "Interview with RBC on Friday. Two emails to look at, and TD Bank has gone quiet for 23 days." The brief is the one bold element. Everything around it stays quiet: lists on paper, separated by space and a few rules, with no grid of cards.
+A notebook someone has gone over with a pen. The home page opens with a short **written brief** built from your data ("Interview with RBC tomorrow… Two emails to look at, and Wealthsimple has gone quiet for 29 days"), set huge in white on a field of ballpoint blue. **Pen marks** are drawn on it from the data: a yellow loop around the emails that need you, a yellow underline under the application that has gone quiet. In the table, a red pen strikes through rejected and ghosted companies. The marks are the one memorable thing; everything below the band stays calm, on white paper.
 
 ## Colour
 
 | Name | Light | Dark | Use |
 |---|---|---|---|
-| Paper | `#FCFCFA` | `#121722` | page |
-| Sunk | `#F2F3F0` | `#1A2030` | inputs, hovered rows, pasted email text |
-| Ink | `#1B2A4A` | `#E6E9F0` | text, primary buttons (fountain-pen navy, not black) |
-| Soft ink | `#566079` | `#A3ABBD` | secondary text, closed applications |
-| Blue | `#2B4ACB` | `#9DB2FF` | links, focus ring |
-| Highlighter | `#FFE45C` | `#5A4B00` | marks the things that need you, like a highlighter swipe behind the text |
+| Ink band | `#3A2FD8` | `#2E25B8` | full-width colour fields: the header and every page head |
+| Band soft | `#D6D3FF` | `#CFCBFF` | secondary text on the band |
+| Highlighter | `#FFD43B` | `#FFD43B` | pen loops and underlines, the Inbox count, "quiet for N days"; text on it is always `#1E2233` |
+| Red pen | `#D7263D` | `#FF6B6B` | strikes through closed applications |
+| Paper | `#FCFCFA` | `#13141D` | everything below the band |
+| Ink | `#1E2233` | `#E9EAF2` | text on paper, primary buttons |
+| Soft ink | `#5B6175` | `#A4A8BA` | secondary text |
 
-Offer is green ink (`#1F7A4D` / `#6FD49C`) and errors are red (`#B3261E` / `#FF8A80`). Every text pair is 5:1 or better in both themes; ink on highlighter is 11:1 light and 7:1 dark. There's no rainbow of status colours.
+Links on paper are band blue (`#3A2FD8` / `#AAA4FF`). Offer is green (`#1F7A4D` / `#6FD49C`). On the band the tokens flip to white ink, so the same components work there (buttons become white pills with blue text). Every text pair passes WCAG AA in both themes: white on band is 8:1 and 10:1, band soft on band 5.7:1 and 7:1, ink on highlighter 11:1.
 
 ## Type
 
-- **Newsreader** (variable serif with optical sizes, bundled locally) sets the brief, page titles, company names and section headings. Its text cut makes the sentences read like writing, not a display stunt.
-- **Public Sans** (bundled locally) sets the interface: labels, tables, forms, buttons. It has tabular figures for dates and counts.
-- Scale, from *The Elements of Typographic Style*: 13 / 15 / **16 base** / 20 / 26 / 40. The brief is 40px with a 1.2 line height. Body text is 16px with a 1.55 line height. All headings are sentence case: no all-caps labels, no tracked-out eyebrows.
-- Reading width: the brief and the inbox text stay under about 65 characters wide.
+- **Bricolage Grotesque** (variable, bundled locally) sets the brief, page titles and section headings: heavy (700), narrowed to 76–88% width, tight leading. Its slightly irregular shapes sit well next to hand-drawn marks. The brief runs 38–76px depending on screen width; page titles 56px (38px on phones).
+- **Public Sans** (bundled locally) sets the interface: labels, tables, forms, buttons, with tabular figures for dates and counts.
+- UI scale: 13 / 15 / **16 base** / 19 / 22. Sentence case everywhere: no all-caps labels, no eyebrows.
+
+## Pen marks
+
+A `Pen` component draws one SVG stroke over its text: `circle` (needs you), `underline` (gone quiet), `strike` (closed). The words always carry the meaning; the marks are hidden from screen readers. On the brief and the sign-in sample they draw themselves once as the page loads, one after another. That is the only motion that isn't a response to you. The other motion: when you move an application to a new status, its ticks fill in one by one. "Reduce motion" in your OS turns both off and shows the final state.
 
 ## Status
 
-Status is the word plus a small **checklist of four ticks** (Applied, OA, Interview, Offer), filled up to the current stage, like ticking boxes in a notebook. Saved has none filled. Rejected and Ghosted show the word in soft ink with a ✕. The ticks are decoration for screen readers, because the word is always there.
+The word plus a checklist of four ticks (Applied, OA, Interview, Offer), filled up to the current stage. Rejected and Ghosted show a ✕, and in the table the company is struck through in red.
 
 ## Layout
 
-Everything is left-aligned. A slim header holds the wordmark, text tabs (Today, Applications, Inbox 2) and, on the right, the theme switch and account. There's no sidebar.
+Left-aligned throughout. The header and each page head form one continuous blue band; content sits on paper below it.
 
 ```
-Job search notebook     Today  Applications  Inbox 2          ◐   demo@…  Log out
-────────────────────────────────────────────────────────────────────────────────
-Wednesday 17 December
-
-Interview with RBC on Friday.
-Two emails to look at, and TD Bank                         ← brief, Newsreader 40
-has gone quiet for 23 days.
-
-Coming up
-Fri 18   Interview   RBC, Software Developer Co-op          Final round, panel
-Sun 20   Deadline    TD Bank, Data Engineering Co-op        HackerRank OA due
-
-Needs a nudge
-▓Wealthsimple, Full Stack Co-op▓   quiet for 29 days          Mark ghosted
-
-Where things stand
-Saved 1   Applied 3   OA 2   Interview 2   Offer 1        Closed 3
-64% of your applications have had a reply
+████████████████████████████████████████████████████████████████
+█ Job search notebook  Today  Applications  Inbox 2    Light  you  Log out █
+█ Thursday, December 17                                          █
+█ Interview with RBC tomorrow,                                   █
+█ and two more dates this week.                                  █
+█ (Two emails) to look at, and Wealthsimple                      █
+█ has gone quiet for 29 days.  ‾‾‾‾‾‾‾‾‾‾‾‾                       █
+████████████████████████████████████████████████████████████████
+ Coming up
+ Fri 18   Interview   RBC, Software Developer Co-op     3:54 AM, Final round
+ Needs a nudge
+ Wealthsimple, Full Stack Co-op            quiet for 29 days
+ Where things stand
+ Saved 0  Applied 3  OA 2  Interview 2  Offer 1  Rejected 2  Ghosted 1
 ```
 
-- **Today:** one reading column about 720px wide.
-- **Applications:** a wider column (1080px). A plain table divided by rules, with no box around it. Each company name links to its page.
-- **Application page:** the company in Newsreader 40px with the role under it. "Interview since 26 Nov" and the next moves as buttons. The main column holds the history as a dated log (it really is a sequence, so a timeline fits). The side column holds details and upcoming dates.
-- **Inbox:** "Paste an email" as a roomy writing area. Each email waiting for review reads like a letter: sender and subject, then one sentence ("Looks like an interview invite for Arcurve, 81% sure") and the controls on one tidy row.
-- **Login (the first impression for recruiters):** two columns. On the left, a line in Newsreader ("Every application and every reply, in one notebook") above a small real-looking sample brief. On the right, **Try the demo** as the main button, with log in and sign up beneath it.
-
-```
-┌──────────────────────────────────┬──────────────────────┐
-│ Every application and every      │  [ Try the demo ]    │
-│ reply, in one notebook.          │                      │
-│                                  │  Log in              │
-│  "Interview with RBC on Friday…" │  Email ____________  │
-│   (sample brief, soft ink)       │  Password _________  │
-│                                  │  Log in  ·  Sign up  │
-└──────────────────────────────────┴──────────────────────┘
-```
-
-## Principles
-
-1. Sentences before numbers. Say what's happening ("TD Bank has gone quiet for 23 days"), not just how many.
-2. Yellow highlighter means something needs you. It's used only for that.
-3. Structure comes from space and type, with rules only between rows of a list. No cards, shadows or gradients.
-4. Controls are plain and clearly clickable. Inputs keep a full border, because underline-only inputs are hard to spot. Primary buttons are ink-filled. Pill-shaped buttons, 4px inputs.
-5. Motion only answers your actions (a row you just changed briefly holds the highlighter). Reduced-motion settings turn it off.
+- **Today:** the tall band holds the brief; the lists below stay in a 720px reading column.
+- **Applications:** title and count on the band, then filters and a ruled table on paper.
+- **Application page:** company, role and status line on the band; history log and details below.
+- **Inbox:** title and a one-line explanation on the band; emails to review read like letters below.
+- **Sign-in page:** the left half is all band (headline and a marked-up sample brief); the right half is paper with a blue **Try the demo** button, then log in and sign up.
 
 ## Avoided on purpose
 
-- **The usual generated-page defaults:** a cream background with terracotta, a dark background with one neon accent, a card grid, a row of big-number stats, all-caps eyebrow labels, small text in a monospace font, "→" on links.
-- **Trendy display serifs** (Fraunces, Instrument Serif), because they read as template.
-- **Rainbow status dots**, replaced by ticks and words.
+- **The usual generated-page defaults:** cream and terracotta, near-black with one neon accent, card grids, big-number stat rows, all-caps eyebrows, monospace labels, gradients, "→" on links.
+- **Fraunces and other trendy display serifs**, my first instinct for "more personality"; replaced with a grotesque that matches the pen marks.
+- **A gradient hero.** The band is one flat ink colour, like a printed spot colour.

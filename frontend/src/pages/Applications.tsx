@@ -13,7 +13,7 @@ import {
   type ApplicationDetail,
   formValues,
 } from '../api'
-import { ErrorText, NoReplyFlag, StatusLabel } from '../ui'
+import { ErrorText, NoReplyFlag, Pen, StatusLabel } from '../ui'
 
 const FILTERS = ['q', 'status', 'applied_from', 'applied_to'] as const
 
@@ -37,7 +37,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <header className="band page-head">
         <h1>
           Applications
           {data && <span className="count">{data.length} shown</span>}
@@ -47,7 +47,7 @@ export default function ApplicationsPage() {
             {adding ? 'Cancel' : 'Add application'}
           </button>
         )}
-      </div>
+      </header>
 
       {adding && <AddApplication />}
 
@@ -117,7 +117,11 @@ export default function ApplicationsPage() {
                   <tr key={a.id}>
                     <td>
                       <Link to={`/applications/${a.id}`} className="who">
-                        {a.company}
+                        {a.current_status === 'rejected' || a.current_status === 'ghosted' ? (
+                          <Pen kind="strike">{a.company}</Pen>
+                        ) : (
+                          a.company
+                        )}
                       </Link>
                     </td>
                     <td>{a.role}</td>

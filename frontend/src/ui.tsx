@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { STATUS_LABEL, type Status } from './api'
 
 const STAGE: Partial<Record<Status, number>> = { saved: 0, applied: 1, assessment: 2, interview: 3, offer: 4 }
@@ -20,6 +20,24 @@ export function StatusLabel({ status }: { status: Status }) {
         </span>
       )}
       {STATUS_LABEL[status]}
+    </span>
+  )
+}
+
+const PEN = {
+  circle: 'M10 3 C 45 -1, 92 1, 97 9 C 101 17, 62 21, 28 19 C 4 17, -2 9, 9 4 C 22 0, 34 1, 44 2',
+  underline: 'M2 15 C 28 10, 55 18, 98 11',
+  strike: 'M1 11 C 30 8, 62 13, 99 9',
+}
+
+/** A hand-drawn pen mark over its text (decoration only; the words carry the meaning). */
+export function Pen({ kind, delay = 0, children }: { kind: keyof typeof PEN; delay?: number; children: ReactNode }) {
+  return (
+    <span className={`pen pen-${kind}`} style={{ '--d': `${delay}ms` } as CSSProperties}>
+      {children}
+      <svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none">
+        <path d={PEN[kind]} pathLength={1} />
+      </svg>
     </span>
   )
 }

@@ -1,25 +1,30 @@
 /* The job-search notebook. Tokens and rules: DESIGN.md. light-dark() follows the active color-scheme. */
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fcfcfa, #121722);
-  --sunk: light-dark(#f2f3f0, #1a2030);
-  --ink: light-dark(#1b2a4a, #e6e9f0);
-  --soft: light-dark(#566079, #a3abbd);
-  --rule: light-dark(#dfe2e8, #2c3447);
-  --blue: light-dark(#2b4acb, #9db2ff);
-  --on-ink: light-dark(#fff, #121722);
-  --hl: light-dark(#ffe45c, #5a4b00);
+  --paper: light-dark(#fcfcfa, #13141d);
+  --sunk: light-dark(#f2f2f6, #1b1d29);
+  --ink: light-dark(#1e2233, #e9eaf2);
+  --soft: light-dark(#5b6175, #a4a8ba);
+  --rule: light-dark(#e2e3ea, #2a2d3d);
+  --blue: light-dark(#3a2fd8, #aaa4ff);
+  --on-ink: light-dark(#fff, #13141d);
+  --band: light-dark(#3a2fd8, #2e25b8); /* ballpoint ink: the colour fields */
+  --band-soft: light-dark(#d6d3ff, #cfcbff);
+  --hl: #ffd43b; /* highlighter, the same in both themes */
+  --on-hl: #1e2233;
+  --red: light-dark(#d7263d, #ff6b6b); /* red pen: strikes through closed applications */
   --offer: light-dark(#1f7a4d, #6fd49c);
   --danger: light-dark(#b3261e, #ff8a80);
+  --gutter: 24px;
 
-  --serif: 'Newsreader Variable', Georgia, serif;
+  --display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
   --sans: 'Public Sans Variable', system-ui, sans-serif;
   --t-sm: 13px;
   --t-ui: 15px;
   --t-body: 16px;
-  --t-h3: 20px;
-  --t-h2: 26px;
-  --t-h1: 40px;
+  --t-h3: 19px;
+  --t-h2: 22px;
+  --t-h1: 56px;
   --ease: 160ms ease-out;
 
   font-family: var(--sans);
@@ -40,10 +45,17 @@
   :root {
     --ease: 0ms linear;
   }
+  *,
+  *::before {
+    animation: none !important; /* pen marks and ticks show in their final state */
+  }
 }
 
 * {
   box-sizing: border-box;
+}
+html {
+  overflow-x: clip; /* colour bands are 100vw wide, which includes the scrollbar */
 }
 body {
   margin: 0;
@@ -51,21 +63,28 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 500;
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--t-h1);
-  line-height: 1.15;
-  font-variation-settings: 'opsz' 60;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  font-stretch: 80%;
+  letter-spacing: -0.012em;
+  font-variation-settings: 'opsz' 96;
 }
 h2 {
-  font-size: var(--t-h3);
-  line-height: 1.3;
+  font-size: var(--t-h2);
+  line-height: 1.2;
   font-variation-settings: 'opsz' 24;
+}
+h3 {
+  font-size: var(--t-h3);
+  line-height: 1.25;
 }
 p {
   margin: 0;
@@ -126,20 +145,48 @@ a:hover {
 /* Highlighter: only for things that need you. */
 .hl {
   background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 88%, transparent 88%);
-  color: inherit;
+  color: var(--on-hl);
   padding: 0 0.15em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 a.hl {
-  color: var(--ink);
+  color: var(--on-hl);
   text-decoration: none;
 }
 a.hl:hover {
   text-decoration: underline;
 }
 
+/* ---------- Colour bands ---------- */
+/* Inside a band the tokens flip: white ink on ballpoint blue. */
+.top,
+.band,
+.welcome-story {
+  --ink: #fff;
+  --soft: var(--band-soft);
+  --blue: #fff;
+  --rule: rgb(255 255 255 / 0.3);
+  --paper: var(--band);
+  --sunk: rgb(255 255 255 / 0.12);
+  --on-ink: var(--band);
+  --danger: #ffc2bd;
+  --offer: #b4f5cf;
+  background: var(--band);
+  color: var(--ink);
+}
+.band {
+  border-image: conic-gradient(var(--band) 0 0) fill 0 / /0 100vw; /* paints the colour out to both edges */
+  padding: 28px 0 44px;
+}
+.band-tall {
+  padding-bottom: 72px;
+}
+
 /* ---------- Header ---------- */
+.top {
+  padding-bottom: 8px;
+}
 .masthead {
   display: flex;
   align-items: center;
@@ -147,15 +194,15 @@ a.hl:hover {
   flex-wrap: wrap;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 18px 24px 0;
+  padding: 18px var(--gutter) 0;
 }
 .wordmark {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: var(--t-h3);
-  font-weight: 600;
+  font-weight: 750;
+  font-stretch: 82%;
   color: var(--ink);
   text-decoration: none;
-  font-variation-settings: 'opsz' 24;
 }
 .tabs {
   display: flex;
@@ -167,7 +214,7 @@ a.hl:hover {
   font-size: var(--t-ui);
   font-weight: 500;
   padding: 6px 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   transition:
     color var(--ease),
     border-color var(--ease);
@@ -177,16 +224,16 @@ a.hl:hover {
 }
 .tabs a.active {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--hl);
 }
 .tab-count {
   margin-left: 2px;
   padding: 0 6px;
   border-radius: 4px;
   background: var(--hl);
-  color: var(--ink);
+  color: var(--on-hl);
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 650;
 }
 .account {
   margin-left: auto;
@@ -201,20 +248,14 @@ a.hl:hover {
   font-size: var(--t-sm);
   padding: 0 8px;
 }
-.rule {
-  max-width: 1120px;
-  margin: 14px auto 0;
-  padding: 0 24px;
-}
-.rule hr {
-  border: 0;
-  border-top: 1px solid var(--rule);
-  margin: 0;
+.account option {
+  color: #1e2233;
+  background: #fff;
 }
 .demo-note {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 10px 24px 0;
+  padding: 10px var(--gutter) 0;
   font-size: var(--t-sm);
   color: var(--soft);
 }
@@ -222,15 +263,19 @@ a.hl:hover {
 main {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 24px 96px;
+  padding: 0 var(--gutter) 96px;
 }
 .reading {
   max-width: 720px;
 }
 
 @media (max-width: 720px) {
+  :root {
+    --gutter: 16px;
+    --t-h1: 38px;
+  }
   .masthead {
-    padding: 14px 16px 0;
+    padding-top: 14px;
     gap: 8px 20px;
   }
   .account {
@@ -244,16 +289,60 @@ main {
     width: 100%;
     gap: 20px;
   }
-  .rule,
-  .demo-note {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
   main {
-    padding: 28px 16px 72px;
+    padding-bottom: 72px;
   }
-  :root {
-    --t-h1: 32px;
+}
+
+/* ---------- Pen marks ---------- */
+/* Hand-drawn over the text: circle = needs you, underline = gone quiet, strike = closed. */
+.pen {
+  position: relative;
+  display: inline-block;
+}
+.pen svg {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen, var(--hl));
+  stroke-width: max(2px, 0.07em);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pen path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+}
+.pen-circle svg {
+  left: -0.3em;
+  top: -0.12em;
+  width: calc(100% + 0.6em);
+  height: calc(100% + 0.24em);
+}
+.pen-underline svg {
+  left: -0.05em;
+  top: 84%;
+  width: calc(100% + 0.1em);
+  height: 0.3em;
+}
+.pen-strike {
+  --pen: var(--red);
+}
+.pen-strike svg {
+  left: -0.1em;
+  top: 38%;
+  width: calc(100% + 0.2em);
+  height: 0.3em;
+}
+/* The one moment of motion: the marks are drawn as the brief appears. */
+.brief .pen path,
+.sample .pen path {
+  animation: pen-draw 650ms cubic-bezier(0.6, 0, 0.3, 1) var(--d, 0ms) both;
+}
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 
@@ -284,9 +373,10 @@ main {
 .page-head .count {
   color: var(--soft);
   font-size: var(--t-ui);
-  margin-left: 12px;
+  margin-left: 14px;
   font-family: var(--sans);
   font-weight: 400;
+  font-stretch: 100%;
   letter-spacing: 0;
 }
 
@@ -341,20 +431,28 @@ main {
 .dateline {
   color: var(--soft);
   font-size: var(--t-ui);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
+}
+.brief {
+  font-size: clamp(38px, 6.4vw, 76px);
+  line-height: 1.02;
+  font-stretch: 76%;
+  max-width: 19ch;
 }
 .brief a {
   color: inherit;
   text-decoration-color: var(--rule);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
 }
 .brief a:hover {
   text-decoration-color: currentColor;
 }
-.brief a.hl {
+.brief a:has(.pen) {
   text-decoration: none;
 }
 .brief-next {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 .standing {
   display: flex;
@@ -410,6 +508,24 @@ main {
 .ticks i.on {
   background: var(--ink);
   border-color: var(--ink);
+}
+.status-line .ticks i.on {
+  animation: tick-in 240ms ease-out both;
+}
+.status-line .ticks i.on:nth-child(2) {
+  animation-delay: 80ms;
+}
+.status-line .ticks i.on:nth-child(3) {
+  animation-delay: 160ms;
+}
+.status-line .ticks i.on:nth-child(4) {
+  animation-delay: 240ms;
+}
+@keyframes tick-in {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
 }
 .status-offer .ticks i.on {
   background: var(--offer);
@@ -692,8 +808,7 @@ th.nowrap {
 .dossier-head .role {
   font-size: var(--t-h3);
   color: var(--soft);
-  font-family: var(--serif);
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .status-line {
   display: flex;
@@ -797,9 +912,6 @@ th.nowrap {
 .letter:first-child {
   border-top: 1px solid var(--rule);
 }
-.letter h3 {
-  font-size: var(--t-h3);
-}
 .letter details summary {
   cursor: pointer;
   color: var(--blue);
@@ -812,6 +924,9 @@ th.nowrap {
   background: var(--sunk);
   border-radius: 8px;
   font-size: var(--t-ui);
+  max-width: 65ch;
+}
+.band .intro {
   max-width: 65ch;
 }
 .guess {
@@ -836,7 +951,11 @@ th.nowrap {
   background: var(--sunk);
 }
 .result-pending {
-  background: color-mix(in oklab, var(--hl) 45%, var(--paper));
+  background: var(--hl);
+  color: var(--on-hl);
+}
+.result-pending a {
+  color: var(--on-hl);
 }
 
 /* ---------- Login ---------- */
@@ -856,22 +975,20 @@ th.nowrap {
   justify-content: center;
 }
 .welcome-story h1 {
-  font-size: clamp(36px, 5vw, 56px);
-  max-width: 14ch;
-  font-variation-settings: 'opsz' 72;
+  font-size: clamp(44px, 6.4vw, 84px);
+  font-stretch: 76%;
+  max-width: 12ch;
 }
 .sample {
   margin: 0;
-  border-left: 3px solid var(--hl);
-  padding-left: 20px;
-  max-width: 34ch;
+  max-width: 30ch;
 }
 .sample p {
-  font-family: var(--serif);
-  font-size: 22px;
-  line-height: 1.35;
-  color: var(--soft);
-  font-variation-settings: 'opsz' 24;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  font-stretch: 85%;
+  line-height: 1.3;
 }
 .sample figcaption {
   margin-top: 10px;
@@ -879,7 +996,7 @@ th.nowrap {
   color: var(--soft);
 }
 .welcome-door {
-  background: var(--sunk);
+  background: var(--paper);
   padding: 48px clamp(24px, 5vw, 72px);
   display: flex;
   flex-direction: column;
@@ -891,6 +1008,14 @@ th.nowrap {
   flex-direction: column;
   gap: 16px;
   max-width: 360px;
+}
+.door-demo button {
+  background: var(--band);
+  border-color: var(--band);
+  color: #fff;
+}
+.door-demo button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--band) 85%, #000);
 }
 .door-demo {
   display: flex;

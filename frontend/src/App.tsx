@@ -6,7 +6,7 @@ import ApplicationDetailPage from './pages/ApplicationDetail'
 import ApplicationsPage from './pages/Applications'
 import InboxPage from './pages/Inbox'
 import TodayPage from './pages/Today'
-import { ErrorText } from './ui'
+import { ErrorText, Pen } from './ui'
 
 export default function App() {
   const me = useMe()
@@ -29,7 +29,7 @@ export default function App() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <header>
+      <header className="top">
         <div className="masthead">
           <Link to="/" className="wordmark">
             Job search notebook
@@ -57,9 +57,6 @@ export default function App() {
               Log out
             </button>
           </div>
-        </div>
-        <div className="rule">
-          <hr />
         </div>
         {me.data.is_demo && (
           <p className="demo-note">
@@ -131,7 +128,17 @@ function Welcome() {
         <p className="wordmark">Job search notebook</p>
         <h1>Every application and every reply, in one notebook.</h1>
         <figure className="sample">
-          <p>Interview with RBC on Friday. Two emails to look at, and TD Bank has gone quiet for 23 days.</p>
+          <p>
+            Interview with RBC on Friday.{' '}
+            <Pen kind="circle" delay={400}>
+              Two emails
+            </Pen>{' '}
+            to look at, and{' '}
+            <Pen kind="underline" delay={900}>
+              TD Bank
+            </Pen>{' '}
+            has gone quiet for 23 days.
+          </p>
           <figcaption>Each morning it tells you what needs you, written out like this.</figcaption>
         </figure>
       </div>

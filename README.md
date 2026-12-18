@@ -49,7 +49,7 @@ flowchart LR
 - **Every query is scoped by `user_id`.** Another user's id returns 404, and a test proves user A can't read or change user B's applications, events or emails.
 - **One origin.** In production FastAPI serves the built React app, so the auth cookie is `SameSite=Lax`, there is no CORS configuration to get wrong, and the app deploys as one service.
 - **Enums as VARCHAR + CHECK.** Portable between Postgres and SQLite and easy to extend in a migration, while the database still rejects bad values.
-- **A notebook, not a dashboard.** The home page opens with a short written brief built from your data ("Interview with RBC on Friday. Two emails to look at…"). A yellow highlighter marks only the things that need you, and status is a word with a four-tick checklist instead of rainbow colours. Light and dark themes, both WCAG AA. The design is written up in [frontend/DESIGN.md](frontend/DESIGN.md).
+- **A notebook, not a dashboard.** The home page opens with a short written brief built from your data ("Interview with RBC on Friday. Two emails to look at…"). It sits huge on a field of ballpoint blue, with pen marks drawn from the data: a yellow loop around what needs you, a red strike through closed applications. Status is a word with a four-tick checklist instead of rainbow colours. Light and dark themes, both WCAG AA. The design is written up in [frontend/DESIGN.md](frontend/DESIGN.md).
 
 ## Run it
 

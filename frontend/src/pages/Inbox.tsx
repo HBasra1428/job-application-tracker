@@ -45,13 +45,13 @@ export default function InboxPage() {
 
   return (
     <div className="page">
-      <div className="section reading">
+      <header className="band section">
         <h1>Inbox</h1>
-        <p className="soft">
+        <p className="soft intro">
           Paste a confirmation, interview or rejection email. When the match is clear, the application updates on its
           own; anything less certain waits here for you to check.
         </p>
-      </div>
+      </header>
 
       <div className={readOnly ? 'reading' : 'inbox'}>
         {!readOnly && <PasteEmail appName={appName} />}
